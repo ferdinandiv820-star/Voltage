@@ -1,0 +1,19 @@
+<resources>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_subtitle">شرکت توسعه منابع انرژی (توان)</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">تنظیمات</string>
+
+    <string name="menu_home">خانه</string>
+    <string name="menu_gallery">دفترچه</string>
+    <string name="menu_slideshow">ارسال</string>
+    <string name="menu_sample">درباره ما</string>
+    <string name="menu_contact">تماس با ما</string>
+    <string name="menu_setting">تنظیمات</string>
+    <string name="nav_header_title">گروه صنعتی شهید درخشان</string>
+    <string name="app_name">Voltage</string>
+    <string name="info">دفتر طراحی باتری های استارتر</string>
+    <string name="info2">فرزاد لطیفه</string>
+    <string name="noor">Noor Lead Acid Battery Manufacturing Group</string>
+</resources>
