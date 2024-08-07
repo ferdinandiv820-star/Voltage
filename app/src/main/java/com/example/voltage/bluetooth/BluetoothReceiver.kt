@@ -12,37 +12,66 @@ import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 class BluetoothReceiver(private val context: Context, private val deviceAddress: String) {
     private var socket: BluetoothSocket? = null
     private var inputStream: InputStream? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
 
-    // Define a callback interface
     interface DataCallback {
         fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float)
     }
 
-    // Property to hold the callback
+    interface ConnectionCallback {
+        fun onConnected()
+        fun onDisconnected()
+        fun onConnectionFailed()
+    }
+
     var dataCallback: DataCallback? = null
+    private var connectionCallback: ConnectionCallback? = null
+
+    fun setConnectionCallback(callback: ConnectionCallback) {
+        this.connectionCallback = callback
+    }
+
+    private fun notifyConnected() {
+        connectionCallback?.onConnected()
+    }
+
+    private fun notifyDisconnected() {
+        connectionCallback?.onDisconnected()
+    }
+
+    private fun notifyConnectionFailed() {
+        connectionCallback?.onConnectionFailed()
+    }
 
     @SuppressLint("MissingPermission")
     fun connect() {
-
         val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter: BluetoothAdapter? = bluetoothManager.adapter
 
         if (adapter == null) {
             Log.e("BluetoothReceiver", "Bluetooth is not supported on this device")
+            notifyConnectionFailed()
             return
         }
+
         val device: BluetoothDevice = adapter.getRemoteDevice(deviceAddress)
+        socket = device.createRfcommSocketToServiceRecord(UUID.fromString(Companion.MY_UUID))
 
-        socket = device.createRfcommSocketToServiceRecord(UUID.fromString(MY_UUID))
-        socket?.connect()
-        inputStream = socket?.inputStream
-
-        listenForData()
+        try {
+            socket?.connect()
+            inputStream = socket?.inputStream
+            notifyConnected()
+            listenForData()
+        } catch (e: IOException) {
+            Log.e("BluetoothReceiver", "Connection failed", e)
+            notifyConnectionFailed()
+            closeSocket()
+        }
     }
 
     private fun listenForData() {
@@ -50,13 +79,15 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
             val buffer = ByteArray(1024)
             var bytes: Int
 
-            while (true) {
+            while (socket?.isConnected == true) {
                 try {
                     bytes = inputStream?.read(buffer) ?: break
                     val receivedData = String(buffer, 0, bytes)
                     parseData(receivedData)
-                } catch (e: Exception) {
+                } catch (e: IOException) {
                     Log.e("BluetoothReceiver", "Error reading data", e)
+                    notifyDisconnected()
+                    closeSocket()
                     break
                 }
             }
@@ -72,8 +103,17 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
             coroutineScope.launch {
                 dataCallback?.onDataReceived(date, time, temperature.toFloat(), voltage.toFloat())
             }
-            // Store or use the variables as needed
             Log.d("ParsedData", "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V")
+        }
+    }
+
+    private fun closeSocket() {
+        try {
+            socket?.close()
+        } catch (e: IOException) {
+            Log.e("BluetoothReceiver", "Error closing socket", e)
+        } finally {
+            socket = null
         }
     }
 

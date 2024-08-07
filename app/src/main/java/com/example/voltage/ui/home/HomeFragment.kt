@@ -6,11 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.example.voltage.MainActivity
-import com.example.voltage.bluetooth.BluetoothReceiver
-import com.example.voltage.databinding.FragmentHomeBinding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.example.voltage.MainActivity
+import com.example.voltage.bluetooth.BluetoothHandler
+import com.example.voltage.bluetooth.BluetoothReceiver
+import com.example.voltage.databinding.FragmentHomeBinding
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
@@ -19,7 +20,7 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
     private val binding get() = _binding!!
 
     private val homeViewModel: HomeViewModel by viewModels()
-    private lateinit var bluetoothReceiver: BluetoothReceiver
+    private lateinit var bluetoothHandler: BluetoothHandler
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -27,11 +28,11 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        return binding.root
+    }
 
-        // Get the BluetoothReceiver from MainActivity
-        val bluetoothReceiver = (activity as MainActivity).bluetoothReceiver
-        bluetoothReceiver.dataCallback = this
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         // Set up the TextView
         val textView: TextView = binding.textHome
@@ -40,17 +41,25 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
         }
 
         // Set up the Gauge ComposeView
-        val composeViewGauge = binding.composeViewGauge
-        composeViewGauge.setContent {
+        binding.composeViewGauge.setContent {
             HomeGauge(homeViewModel)
         }
+
         // Set up the Chart ComposeView
-        val composeViewChart = binding.composeViewChart
-        composeViewChart.setContent {
+        binding.composeViewChart.setContent {
             VoltageChart()
         }
 
-        return root
+        // Initialize BluetoothHandler after the view is created
+        initializeBluetoothHandler()
+    }
+
+    private fun initializeBluetoothHandler() {
+        val mainActivity = activity as? MainActivity
+        mainActivity?.let {
+            bluetoothHandler = it.bluetoothHandler
+            bluetoothHandler.bluetoothReceiver.dataCallback = this
+        }
     }
 
     override fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float) {

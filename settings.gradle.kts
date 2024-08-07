@@ -22,5 +22,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "Voltage"
 include(":app")
-//include(":Gauge")
-//project(":Gauge").projectDir = file("../Gauge")
