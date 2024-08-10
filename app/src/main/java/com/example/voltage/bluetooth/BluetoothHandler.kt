@@ -12,12 +12,14 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.app.ActivityCompat
 import com.example.voltage.MainActivity
+import kotlinx.coroutines.*
 
 class BluetoothHandler(private val activity: MainActivity, private val resultLauncher: ActivityResultLauncher<Intent>) {
 
     private val REQUEST_CODE_BLUETOOTH = 1
     lateinit var bluetoothReceiver: BluetoothReceiver
     private var isConnected = false
+    private var job: Job? = null
 
     fun checkBluetoothPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -95,12 +97,14 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
         activity.runOnUiThread {
             Toast.makeText(activity, "Attempting to reconnect...", Toast.LENGTH_SHORT).show()
         }
-        Thread {
-            Thread.sleep(5000) // Wait for 5 seconds
-            activity.runOnUiThread {
+
+        // Use a coroutine for reconnecting
+        job = CoroutineScope(Dispatchers.IO).launch {
+            delay(5000) // Wait for 5 seconds
+            withContext(Dispatchers.Main) {
                 bluetoothReceiver.connect()
             }
-        }.start()
+        }
     }
 
     fun onResume() {
@@ -116,7 +120,7 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     }
 
     fun onDestroy() {
-        // Instead of calling a non-existent disconnect method, we'll just set isConnected to false
+        job?.cancel() // Cancel the coroutine job if it's active
         isConnected = false
     }
 }
