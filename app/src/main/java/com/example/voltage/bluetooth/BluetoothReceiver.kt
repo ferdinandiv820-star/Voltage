@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.*
@@ -14,16 +15,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import java.io.IOException
 
 class BluetoothReceiver(private val context: Context, private val deviceAddress: String) {
-    var socket: BluetoothSocket? = null
+    private var socket: BluetoothSocket? = null
     private var inputStream: InputStream? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
-    var outputStream: OutputStream? = null
-    val message = "...Hello ESP...\n"
-    private val mutex = Mutex() // Add this line
+    private var outputStream: OutputStream? = null
+    private val message = "...Hello ESP...\n"
 
     interface DataCallback {
         fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float)
@@ -43,17 +42,23 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     private fun notifyConnected() {
-        connectionCallback?.onConnected()
+        CoroutineScope(Dispatchers.Main).launch {
+            Toast.makeText(context, "Connected to the device", Toast.LENGTH_SHORT).show()
+        }
         isConnected = true
     }
 
     private fun notifyDisconnected() {
-        connectionCallback?.onDisconnected()
+        CoroutineScope(Dispatchers.Main).launch {
+            Toast.makeText(context, "Disconnected from device", Toast.LENGTH_SHORT).show()
+        }
         isConnected = false
     }
 
     private fun notifyConnectionFailed() {
-        connectionCallback?.onConnectionFailed()
+        CoroutineScope(Dispatchers.Main).launch {
+            Toast.makeText(context, "Connection failed", Toast.LENGTH_SHORT).show()
+        }
         isConnected = false
     }
 
@@ -80,7 +85,9 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
             Log.d("BluetoothReceiver", "Connected: Socket: $socket, InputStream: $inputStream, OutputStream: $outputStream")
             if (outputStream != null) {
                 notifyConnected()
-                listenForData()
+                coroutineScope.launch {
+                    listenForData()
+                }
             } else {
                 Log.e("BluetoothReceiver", "OutputStream is not initialized after connection")
                 notifyConnectionFailed()
@@ -93,9 +100,9 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         }
     }
 
-    private fun listenForData() {
+    private suspend fun listenForData() {
         coroutineScope.launch {
-            val buffer = ByteArray(128)
+            val buffer = ByteArray(256)
             var bytes: Int
 
             while (socket?.isConnected == true) {
@@ -149,7 +156,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     // Function to send data
-    fun sendData(data: String) {
+    private fun sendData(data: String) {
         Log.d("BluetoothReceiver", "Attempting to send data...")
         try {
             if (outputStream != null) {
@@ -163,6 +170,10 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         } catch (e: IOException) {
             Log.e("BluetoothReceiver", "Failed to send data", e)
         }
+    }
+
+    fun disconnect() {
+        closeSocket() // Use the existing method to close the socket
     }
 
     companion object {

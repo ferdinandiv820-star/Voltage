@@ -1,12 +1,10 @@
 package com.example.voltage.ui.home
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -70,10 +68,12 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
     }
 
     override fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            homeViewModel.updateVoltage(voltage)
-            homeViewModel.updateText(date, time, temperature)
-            binding.batteryView.setBatteryLevel(voltage) // Assuming you have a batteryView in your layout
+        if (isAdded && view != null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                homeViewModel.updateVoltage(voltage)
+                homeViewModel.updateText(date, time, temperature)
+                binding.batteryView.setBatteryLevel(voltage) // Assuming you have a batteryView in your layout
+            }
         }
     }
 
@@ -111,5 +111,14 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
 //                ).show()
 //            }
         }
+    }
+    override fun onResume() {
+        super.onResume()
+        bluetoothHandler.onResume() // Ensure Bluetooth is checked and connected
+    }
+
+    override fun onPause() {
+        super.onPause()
+        bluetoothHandler.onDestroy() // Clean up when fragment is paused
     }
 }
