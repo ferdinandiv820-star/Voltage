@@ -3,7 +3,6 @@ package com.example.voltage
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.Menu
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.navigation.NavigationView
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
@@ -18,7 +17,6 @@ import androidx.core.view.GravityCompat
 import android.content.pm.ActivityInfo
 import com.example.voltage.bluetooth.BluetoothHandler
 import androidx.activity.result.contract.ActivityResultContracts
-import com.example.voltage.bluetooth.BluetoothReceiver
 
 class MainActivity : AppCompatActivity() {
 
@@ -44,12 +42,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setSupportActionBar(binding.appBarMain.toolbar)
-
-        binding.appBarMain.fab.setOnClickListener { view ->
-            val text = "در دست ساخت ... !"
-            val make = Snackbar.make(view, text, Snackbar.LENGTH_SHORT)
-            make.setAction("Action", null).setAnchorView(R.id.fab).show()
-        }
 
         val drawerLayout: DrawerLayout = binding.drawerLayout
         val navView: NavigationView = binding.navView

@@ -15,7 +15,7 @@ import com.github.anastr.speedviewlib.components.indicators.Indicator
 
 @Composable
 fun HomeGauge(homeViewModel: HomeViewModel) {
-    val voltage by homeViewModel.voltage.observeAsState(initial = 7f)
+    val voltage by homeViewModel.voltage.observeAsState(initial = 7.00f)
     AndroidView(
         factory = { context ->
             DeluxeSpeedView(context).apply {

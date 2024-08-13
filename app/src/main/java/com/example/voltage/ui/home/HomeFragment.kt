@@ -1,23 +1,28 @@
 package com.example.voltage.ui.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.voltage.MainActivity
+import com.example.voltage.R
 import com.example.voltage.bluetooth.BluetoothHandler
 import com.example.voltage.bluetooth.BluetoothReceiver
 import com.example.voltage.databinding.FragmentHomeBinding
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+    private lateinit var bluetoothReceiver: BluetoothReceiver
 
     private val homeViewModel: HomeViewModel by viewModels()
     private lateinit var bluetoothHandler: BluetoothHandler
@@ -25,8 +30,8 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+        savedInstanceState: Bundle?):
+            View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -52,6 +57,8 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
 
         // Initialize BluetoothHandler after the view is created
         initializeBluetoothHandler()
+        bluetoothReceiver = BluetoothReceiver(requireContext(), "E0:E2:E6:22:46:F2")
+        setupFAB()
     }
 
     private fun initializeBluetoothHandler() {
@@ -73,5 +80,36 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun setupFAB() {
+        binding.fab.setOnClickListener { view ->
+            val text = "Are you seeking Help for no reason... !"
+            Snackbar.make(view, text, Snackbar.LENGTH_SHORT).setAnchorView(R.id.fab).show()
+//            if (BluetoothReceiver.isConnected) {
+//                if (bluetoothReceiver.outputStream != null) {
+//                    viewLifecycleOwner.lifecycleScope.launch {
+//                        bluetoothReceiver.sendData(bluetoothReceiver.message)
+//                        Log.e("HomeFragment", "the sendData is called")
+//                        Toast.makeText(
+//                            requireContext(),
+//                            "the sendData is called",
+//                            Toast.LENGTH_SHORT
+//                        ).show()
+//                    }
+//                } else {
+//                    Log.e("HomeFragment", "the outputStream is null")
+//                    Toast.makeText(requireContext(), "the outputStream is null", Toast.LENGTH_SHORT)
+//                        .show()
+//                }
+//            } else {
+//                Log.e("HomeFragment", "Not connected to Bluetooth device")
+//                Toast.makeText(
+//                    requireContext(),
+//                    "Not connected to Bluetooth device",
+//                    Toast.LENGTH_SHORT
+//                ).show()
+//            }
+        }
     }
 }
