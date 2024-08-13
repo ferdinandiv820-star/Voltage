@@ -21,8 +21,8 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     private var socket: BluetoothSocket? = null
     private var inputStream: InputStream? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
-    private var outputStream: OutputStream? = null
-    private val message = "...Hello ESP...\n"
+    var outputStream: OutputStream? = null
+    val message = "...Hello ESP...\n"
 
     interface DataCallback {
         fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float)
@@ -138,7 +138,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
             val (date, time, temperature, voltage) = it.destructured
             coroutineScope.launch {
                 dataCallback?.onDataReceived(date, time, temperature.toFloat(), voltage.toFloat())
-                sendData(message)
+//                sendData(message)
             }
             Log.d("ParsedData", "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V")
         }
@@ -156,7 +156,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     // Function to send data
-    private fun sendData(data: String) {
+    fun sendData(data: String) {
         Log.d("BluetoothReceiver", "Attempting to send data...")
         try {
             if (outputStream != null) {

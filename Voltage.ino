@@ -283,3 +283,7 @@ void loop() {
 
   counter += 1;
 }
+
+void firstDerivative(){
+  
+}

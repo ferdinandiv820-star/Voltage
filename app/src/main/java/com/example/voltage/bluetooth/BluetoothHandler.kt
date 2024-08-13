@@ -21,6 +21,10 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     private var isConnected = false
     private var job: Job? = null
 
+    fun initializeReceiver() {
+        bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:46:F2")
+    }
+
     fun checkBluetoothPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
@@ -83,7 +87,7 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     }
 
     private fun connectBluetoothReceiver() {
-        bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:46:F2")
+        initializeReceiver()
         bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
             override fun onConnected() {
                 isConnected = true
@@ -123,6 +127,9 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     }
 
     private fun reconnect() {
+        if(!isConnected){
+            isConnected = true
+        }
         // Wait for a short time before attempting to reconnect
         activity.runOnUiThread {
             CoroutineScope(Dispatchers.Main).launch {
@@ -149,7 +156,6 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
             }
             checkBluetoothState()
         } else if (!isConnected) {
-            isConnected = true
             connectBluetoothReceiver()
         }
     }
