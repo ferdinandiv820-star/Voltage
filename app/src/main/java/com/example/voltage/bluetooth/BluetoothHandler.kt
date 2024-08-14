@@ -16,39 +16,29 @@ import kotlinx.coroutines.*
 
 class BluetoothHandler(private val activity: MainActivity, private val resultLauncher: ActivityResultLauncher<Intent>) {
 
-    private val REQUEST_CODE_BLUETOOTH = 1
+    private val requestCodeBluetooth = 1
     lateinit var bluetoothReceiver: BluetoothReceiver
     private var isConnected = false
     private var job: Job? = null
-
-    fun initializeReceiver() {
-        bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:46:F2")
-    }
+    private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
     fun checkBluetoothPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_CODE_BLUETOOTH)
+                ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.BLUETOOTH_CONNECT), requestCodeBluetooth)
                 return
-            } else {
-                checkBluetoothState()
             }
-        } else {
-            checkBluetoothState()
         }
+        checkBluetoothState()
     }
 
     fun handlePermissionsResult(requestCode: Int, grantResults: IntArray) {
-        if (requestCode == REQUEST_CODE_BLUETOOTH) {
+        if (requestCode == requestCodeBluetooth) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 checkBluetoothState()
             } else {
-                CoroutineScope(Dispatchers.Main).launch {
-                    Toast.makeText(
-                        activity,
-                        "Bluetooth permission is required to proceed.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                coroutineScope.launch {
+                    Toast.makeText(activity, "Bluetooth permission is required to proceed.", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -58,12 +48,8 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
         val bluetoothManager = activity.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val bluetoothAdapter = bluetoothManager.adapter
         if (bluetoothAdapter == null) {
-            CoroutineScope(Dispatchers.Main).launch {
-                Toast.makeText(
-                    activity,
-                    "Bluetooth is not supported on this device.",
-                    Toast.LENGTH_LONG
-                ).show()
+            coroutineScope.launch {
+                Toast.makeText(activity, "Bluetooth is not supported on this device.", Toast.LENGTH_LONG).show()
             }
             activity.finishAffinity()
         } else if (!bluetoothAdapter.isEnabled) {
@@ -75,83 +61,55 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     }
 
     fun handleActivityResult(resultCode: Int) {
+        if (activity.isFinishing) return // Avoid executing logic if the activity is finishing
         if (resultCode == Activity.RESULT_OK) {
             connectBluetoothReceiver()
         } else {
-            CoroutineScope(Dispatchers.Main).launch {
-                Toast.makeText(activity, "Bluetooth must be enabled to proceed.", Toast.LENGTH_LONG)
-                    .show()
+            coroutineScope.launch {
+                Toast.makeText(activity, "Bluetooth must be enabled to proceed.", Toast.LENGTH_LONG).show()
             }
             checkBluetoothState()
         }
     }
 
-    private fun connectBluetoothReceiver() {
-        initializeReceiver()
+    fun connectBluetoothReceiver() {
+        if (!::bluetoothReceiver.isInitialized) {
+            bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:46:F2")
+        }
         bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
             override fun onConnected() {
                 isConnected = true
-                CoroutineScope(Dispatchers.Main).launch {
-                    Toast.makeText(activity, "Connected to Bluetooth device", Toast.LENGTH_SHORT)
-                        .show()
+                coroutineScope.launch {
+                    Toast.makeText(activity, "Connected to Bluetooth device", Toast.LENGTH_SHORT).show()
                 }
             }
 
             override fun onDisconnected() {
                 isConnected = false
-                CoroutineScope(Dispatchers.Main).launch {
-                    Toast.makeText(
-                        activity,
-                        "Disconnected from Bluetooth device",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                coroutineScope.launch {
+                    Toast.makeText(activity, "Disconnected from Bluetooth device", Toast.LENGTH_SHORT).show()
                 }
-                // Attempt to reconnect
-                reconnect()
+                // Start reconnecting
+                bluetoothReceiver.startReconnection()
             }
 
             override fun onConnectionFailed() {
                 isConnected = false
-                CoroutineScope(Dispatchers.Main).launch {
-                    Toast.makeText(
-                        activity,
-                        "Failed to connect to Bluetooth device",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                coroutineScope.launch {
+                    Toast.makeText(activity, "Failed to connect to Bluetooth device", Toast.LENGTH_SHORT).show()
                 }
-                // Attempt to reconnect
-                reconnect()
+                // Start reconnecting
+                bluetoothReceiver.startReconnection()
             }
         })
         bluetoothReceiver.connect()
     }
 
-    private fun reconnect() {
-        if(!isConnected){
-            isConnected = true
-        }
-        // Wait for a short time before attempting to reconnect
-        activity.runOnUiThread {
-            CoroutineScope(Dispatchers.Main).launch {
-                Toast.makeText(activity, "Attempting to reconnect...", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        // Use a coroutine for reconnecting
-        job = CoroutineScope(Dispatchers.IO).launch {
-            delay(500)
-            withContext(Dispatchers.Main) {
-                bluetoothReceiver.connect()
-            }
-        }
-    }
-
     fun onResume() {
-        isConnected = true
         val bluetoothManager = activity.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val bluetoothAdapter = bluetoothManager.adapter
         if (!bluetoothAdapter.isEnabled) {
-            CoroutineScope(Dispatchers.Main).launch {
+            coroutineScope.launch {
                 Toast.makeText(activity, "Bluetooth has been turned off.", Toast.LENGTH_LONG).show()
             }
             checkBluetoothState()
@@ -161,8 +119,6 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     }
 
     fun onDestroy() {
-        isConnected = false
-        bluetoothReceiver.disconnect() // Make sure to disconnect
-        job?.cancel() // Cancel the coroutine job if it's active
+        bluetoothReceiver.disconnect() // Clean disconnect
     }
 }

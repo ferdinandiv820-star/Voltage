@@ -39,7 +39,7 @@ float first_derivative = 0.0000f;
 float second_derivative = 0.0000f;
 int AN_In1 = 33;                           // GPIO 33 is Now Analogue Input 1
 const float correction_factor = 1;         // the factor obtained from comparison of the read Voltage_current and a precise multimeter (0.9876)
-const float stddev_threshold = 0.25;       // Threshold in terms of standard deviations, lower value for higher noise rejection
+const float stddev_threshold = 0.15;       // Threshold in terms of standard deviations, lower value for higher noise rejection
 const int Vref = 1058;                     // Vref obtained from the ADC efuse value (another program)
 const int Avg_Number = 500;                // the number of the readings from the Voltage_current divider
 unsigned long long endMillis = 0;       
@@ -49,6 +49,14 @@ const float R_2 = 1.467;                   // Resistor R2 in kilo-Ohms
 const float Voltage_threshold = 0.05;      // The acceptable threshold for difference in voltage so the device doesn't send it via Bluetooth
 const int logBufferSize = 128;             // The size of the log buffer
 char logMessage[logBufferSize];            // The logMessage to store data in it, usefull for SD and BL both
+
+void firstDerivative(float currentVoltage, float historyVoltage, time currentVoltageTime, time historyVoltageTime){
+  currentVoltageTime = currentVoltageTime.toUnixTime();
+  historyVoltageTime = historyVoltageTime.toUnixTime();
+  float first_derivative = (float)(currentVoltage - historyVoltage) / (currentVoltageTime - historyVoltageTime);
+  Serial.print("first derivative is:  ");
+  Serial.println(first_derivative);
+}
 
 void log_Message(float voltage, char* buffer, size_t bufferSize) {
     // Get temperature from DS3231
@@ -282,8 +290,4 @@ void loop() {
   }
 
   counter += 1;
-}
-
-void firstDerivative(){
-  
 }

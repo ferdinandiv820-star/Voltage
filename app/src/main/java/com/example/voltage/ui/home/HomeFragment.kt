@@ -1,43 +1,41 @@
 package com.example.voltage.ui.home
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.voltage.MainActivity
-import com.example.voltage.R
 import com.example.voltage.bluetooth.BluetoothHandler
 import com.example.voltage.bluetooth.BluetoothReceiver
 import com.example.voltage.databinding.FragmentHomeBinding
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    private var bluetoothReceiver: BluetoothReceiver? = null
-
+    private lateinit var bluetoothReceiver: BluetoothReceiver
     private val homeViewModel: HomeViewModel by viewModels()
     private lateinit var bluetoothHandler: BluetoothHandler
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?):
-            View {
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Initialize BluetoothHandler after the view is created
+        initializeBluetoothHandler()
 
         // Set up the TextView
         val textView: TextView = binding.textHome
@@ -55,19 +53,32 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
             VoltageChart()
         }
 
-        // Initialize BluetoothHandler after the view is created
-        initializeBluetoothHandler()
-        bluetoothHandler.initializeReceiver() // Initialize BluetoothReceiver
-//        setupFAB()
-        chBut()
+        // Setup BluetoothReceiver and its button
+        bluetoothReceiver = bluetoothHandler.bluetoothReceiver
+        bluetoothReceiver.setDataCallback(this)
+        bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
+            override fun onConnected() {
+                // Handle connected state
+            }
+
+            override fun onDisconnected() {
+                // Handle disconnected state
+            }
+
+            override fun onConnectionFailed() {
+                // Handle connection failure
+            }
+        })
+        bluetoothReceiver.setupButton(binding.chartButton) // Pass the button
+
+        // Ensure Bluetooth is connected
+        bluetoothHandler.connectBluetoothReceiver()
     }
 
     private fun initializeBluetoothHandler() {
         val mainActivity = activity as? MainActivity
         mainActivity?.let {
             bluetoothHandler = it.bluetoothHandler
-            bluetoothHandler.bluetoothReceiver.dataCallback = this
-            bluetoothReceiver = bluetoothHandler.bluetoothReceiver
         }
     }
 
@@ -86,54 +97,13 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
         _binding = null
     }
 
-    private fun chBut() {
-        binding.button.setOnClickListener { view ->
-            bluetoothReceiver?.let { receiver ->
-                if (BluetoothReceiver.isConnected) {
-                    if (receiver.outputStream != null) {
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            receiver.sendData(receiver.message)  // Use receiver instead of bluetoothReceiver!!
-                            Log.e("HomeFragment", "the sendData is called")
-                            Toast.makeText(
-                                requireContext(),
-                                "the sendData is called",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    } else {
-                        Log.e("HomeFragment", "the outputStream is null")
-                        Toast.makeText(
-                            requireContext(),
-                            "the outputStream is null",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                } else {
-                    Log.e("HomeFragment", "Not connected to Bluetooth device")
-                    Toast.makeText(
-                        requireContext(),
-                        "Not connected to Bluetooth device",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            } ?: run {
-                Log.e("HomeFragment", "BluetoothReceiver is not initialized")
-                Toast.makeText(
-                    requireContext(),
-                    "BluetoothReceiver is not initialized",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-
     override fun onResume() {
         super.onResume()
-        bluetoothHandler.onResume() // Ensure Bluetooth is checked and connected
+        bluetoothHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        bluetoothHandler.onDestroy() // Clean up when fragment is paused
+//        bluetoothHandler.onDestroy()
     }
 }

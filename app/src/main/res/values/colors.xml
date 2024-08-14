@@ -13,4 +13,6 @@
     <color name="Purple40">#FF6650a4</color>
     <color name="PurpleGrey40">#FF625b71</color>
     <color name="Pink40">#FF7D5260</color>
+    <color name="button_transparent">#1A000000</color>
+
 </resources>
