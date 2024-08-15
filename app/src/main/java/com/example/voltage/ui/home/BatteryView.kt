@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.content.ContextCompat
 import com.example.voltage.R
 
 class BatteryView @JvmOverloads constructor(
@@ -34,7 +35,8 @@ class BatteryView @JvmOverloads constructor(
     }
 
     private val batteryRect = RectF()
-    private val headRect = RectF()
+    private val poleRect1 = RectF()
+    private val poleRect2 = RectF()
     private var borderStroke: Float = 2f
     private var radius: Float = 2f
 
@@ -58,17 +60,29 @@ class BatteryView @JvmOverloads constructor(
         }
     }
 
+    private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap {
+        val drawable = ContextCompat.getDrawable(context, drawableId)
+        val bitmap = Bitmap.createBitmap(
+            drawable!!.intrinsicWidth,
+            drawable.intrinsicHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        return bitmap
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-
-        // Draw battery head
-        canvas.drawRoundRect(headRect, radius, radius, headPaint)
 
         // Draw battery body
         canvas.drawRoundRect(batteryRect, radius, radius, borderPaint)
 
         // Draw battery level
-        val levelHeight = batteryRect.height() * percent / 100
+        // Calculate the maximum fill height, clamping to battery height
+        val maxLevelHeight = batteryRect.height() - 2 * borderStroke
+        val levelHeight = maxLevelHeight * (percent.coerceAtMost(100) / 100f)
         fillPaint.color = getBatteryColor(percent)
         canvas.drawRect(
             batteryRect.left + borderStroke,
@@ -78,40 +92,45 @@ class BatteryView @JvmOverloads constructor(
             fillPaint
         )
 
+        // Draw poles
+        canvas.drawRect(poleRect1, headPaint)
+        canvas.drawRect(poleRect2, headPaint)
+
         // Draw charging icon if charging
         if (isCharging) {
-            chargingBitmap?.let {
-                canvas.drawBitmap(it, null, chargingRect, null)
-            }
+            val chargingBitmap = getBitmapFromVectorDrawable(context, R.drawable.ic_charging)
+            canvas.drawBitmap(chargingBitmap, null, chargingRect, null)
         }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
 
-        val measureWidth = View.getDefaultSize(suggestedMinimumWidth, widthMeasureSpec)
-        val measureHeight = (measureWidth * 2.5).toInt()
+        val measureHeight = getDefaultSize(suggestedMinimumHeight, heightMeasureSpec) * 3 // Double height
+        val measureWidth = (measureHeight * 1.5).toInt() // Adjust size for car battery
         setMeasuredDimension(measureWidth, measureHeight)
 
-        radius = measureWidth * 0.05f
-        borderStroke = measureWidth * 0.05f
+        radius = measureHeight * 0.05f
+        borderStroke = measureHeight * 0.1f
 
         // Calculate battery body dimensions
         val left = borderStroke
-        val top = measureHeight * 0.1f
+        val top = borderStroke
         val right = measureWidth - borderStroke
-        val bottom = measureHeight - borderStroke
+        val bottom = measureHeight * 0.9f
         batteryRect.set(left, top, right, bottom)
 
-        // Calculate battery head dimensions
-        val headWidth = measureWidth * 0.3f
-        val headHeight = measureHeight * 0.1f
-        val headLeft = (measureWidth - headWidth) / 2
-        val headTop = 0f
-        headRect.set(headLeft, headTop, headLeft + headWidth, headTop + headHeight)
+        // Calculate pole dimensions
+        val poleWidth = measureWidth * 0.15f
+        val poleHeight = measureHeight * 0.35f
+        val poleLeft1 = measureWidth * 0.3f - poleWidth
+        val poleLeft2 = measureWidth * 0.7f
+        val poleTop = borderStroke
+        poleRect1.set(poleLeft1, poleTop - poleHeight * 2f, poleLeft1 + poleWidth, poleTop)
+        poleRect2.set(poleLeft2, poleTop - poleHeight * 2f, poleLeft2 + poleWidth, poleTop)
 
         // Calculate charging icon dimensions
-        val iconSize = measureWidth * 0.5f
+        val iconSize = measureHeight * 0.5f
         chargingRect.set(
             (measureWidth - iconSize) / 2,
             (measureHeight - iconSize) / 2,

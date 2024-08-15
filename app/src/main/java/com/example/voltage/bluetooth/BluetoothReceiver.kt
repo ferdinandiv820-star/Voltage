@@ -113,7 +113,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         }
     }
 
-    private suspend fun listenForData() {
+    private fun listenForData() {
         val buffer = ByteArray(256)
         var bytes: Int
 

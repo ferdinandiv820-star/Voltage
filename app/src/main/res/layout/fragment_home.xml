@@ -53,7 +53,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp"
-        android:rotation="90"
+        android:rotation="0"
         app:bv_percent="0"
         app:bv_voltage="7.0"
         app:layout_constraintBottom_toBottomOf="parent"
