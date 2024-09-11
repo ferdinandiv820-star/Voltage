@@ -40,8 +40,6 @@ class BatteryView @JvmOverloads constructor(
     private var borderStroke: Float = 2f
     private var radius: Float = 2f
 
-    // Charging icon
-    private var chargingBitmap: Bitmap? = null
     private val chargingRect = RectF()
 
     init {
@@ -58,6 +56,13 @@ class BatteryView @JvmOverloads constructor(
                 recycle()
             }
         }
+    }
+
+    private fun getRotatedBitmap(bitmap: Bitmap, degrees: Float): Bitmap {
+        val matrix = Matrix().apply {
+            postRotate(degrees)
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
     private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap {
@@ -98,8 +103,9 @@ class BatteryView @JvmOverloads constructor(
 
         // Draw charging icon if charging
         if (isCharging) {
-            val chargingBitmap = getBitmapFromVectorDrawable(context, R.drawable.ic_charging)
-            canvas.drawBitmap(chargingBitmap, null, chargingRect, null)
+            val chargingBitmap = getBitmapFromVectorDrawable(context, R.drawable.charging)
+            val rotatedBitmap = getRotatedBitmap(chargingBitmap, 0f)
+            canvas.drawBitmap(rotatedBitmap, null, chargingRect, null)
         }
     }
 
