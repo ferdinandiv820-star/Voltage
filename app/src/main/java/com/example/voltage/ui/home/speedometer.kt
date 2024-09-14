@@ -45,7 +45,7 @@ fun HomeGauge(homeViewModel: HomeViewModel) {
                 maxSpeed = 16f
                 backgroundCircleColor = android.graphics.Color.parseColor("#F9FFFC")
                 speedTo(voltage, 100) // Example of setting the speed
-                setTrembleData(0.02f, 1000)
+                setTrembleData(0.0002f, 1000000)
 
                 clearSections()
                 val section1 = Section(

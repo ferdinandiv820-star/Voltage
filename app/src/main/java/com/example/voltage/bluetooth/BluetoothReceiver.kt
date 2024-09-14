@@ -8,29 +8,35 @@ import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.util.Log
 import android.widget.Button
-import android.widget.ImageButton
 import android.widget.Toast
+import com.example.voltage.ui.home.HomeFragment
 import kotlinx.coroutines.*
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.*
+import com.example.voltage.ui.home.HomeViewModel
 
 class BluetoothReceiver(private val context: Context, private val deviceAddress: String) {
 
     private var socket: BluetoothSocket? = null
     private var inputStream: InputStream? = null
-    var outputStream: OutputStream? = null
+    private var outputStream: OutputStream? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
     private var isConnected = false
     private var reconnectJob: Job? = null
     private var reconnectAttempts = 0
     private val maxReconnectAttempts = 5
     private val reconnectDelay = 2000L // 2 seconds
-    val message = "Send Chart\n"
+    private val message = "Send Chart\n"
+    private val parsedDataList = mutableListOf<String>()
+    private val maxDataSize = 5
 
     interface DataCallback {
         fun onDataReceived(date: String, time: String, temperature: Float, voltage: Float)
+    }
+    interface NewDataCallback {
+        fun updateVoltageChart(time: String, voltage: Float)
     }
 
     interface ConnectionCallback {
@@ -40,10 +46,15 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     private var dataCallback: DataCallback? = null
+    private var newDataCallback: NewDataCallback? = null
     private var connectionCallback: ConnectionCallback? = null
 
     fun setDataCallback(callback: DataCallback) {
         this.dataCallback = callback
+    }
+
+    fun setNewDataCallback(callback: HomeFragment){
+        this.newDataCallback = callback
     }
 
     fun setConnectionCallback(callback: ConnectionCallback) {
@@ -148,16 +159,77 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         }
     }
 
+//    private fun parseData(data: String) {
+//        val regex = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: ([\d.]+) C Voltage: ([\d.]+) V""".toRegex()
+//        val matchResult = regex.find(data)
+//
+//        matchResult?.let {
+//            val (date, time, temperature, voltage) = it.destructured
+//            coroutineScope.launch {
+//                dataCallback?.onDataReceived(date, time, temperature.toFloat(), voltage.toFloat())
+//            }
+//            Log.d("ParsedData", "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V")
+//        }
+//    }
+
     private fun parseData(data: String) {
-        val regex = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: ([\d.]+) C Voltage: ([\d.]+) V""".toRegex()
-        val matchResult = regex.find(data)
+        val regexRoutine = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: ([\d.]+) C Voltage: ([\d.]+) V""".toRegex()
+        val regexNewFormat = """(\d{2}:\d{2}:\d{2}) ([\d.]+) V""".toRegex()
+
+        // Initialize variables to hold parsed data
+        var date: String?
+        var time: String?
+        var temperature: Float?
+        var voltage: Float?
+
+        // Determine which regex to use based on button press
+        val matchResult = if (isButtonPressed) {
+            regexNewFormat.find(data)
+        } else {
+            regexRoutine.find(data)
+        }
 
         matchResult?.let {
-            val (date, time, temperature, voltage) = it.destructured
-            coroutineScope.launch {
-                dataCallback?.onDataReceived(date, time, temperature.toFloat(), voltage.toFloat())
+            if (isButtonPressed) {
+                // Parse new format data
+                val (parsedTime, parsedVoltage) = it.destructured
+                time = parsedTime
+                voltage = parsedVoltage.toFloat()
+                val parsedString = "Time: $time, Voltage: $voltage V"
+
+                // Add parsed data to the list and maintain the size limit
+                if (parsedDataList.size >= maxDataSize) {
+                    parsedDataList.removeAt(0)
+                }
+                parsedDataList.add(parsedString)
+//                Log.d("BluetoothReceiver", "ParsedDataList ${parsedDataList}")
+
+                // Call the data callback for new data
+                coroutineScope.launch {
+                    newDataCallback?.updateVoltageChart(time!!, voltage!!)
+                }
+
+            } else {
+                // Parse routine data
+                val (parsedDate, parsedTime, parsedTemperature, parsedVoltage) = it.destructured
+                date = parsedDate
+                time = parsedTime
+                temperature = parsedTemperature.toFloat()
+                voltage = parsedVoltage.toFloat()
+                val parsedString = "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V"
+
+                // Call the data callback for routine data
+                coroutineScope.launch {
+                    dataCallback?.onDataReceived(date!!, time!!, temperature!!, voltage!!)
+                }
             }
-            Log.d("ParsedData", "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V")
+
+            Log.d("ParsedData", "Parsed String: ${it.value}")
+        }
+
+        // Reset the button press flag
+        if (isButtonPressed && matchResult == null) {
+            isButtonPressed = false
         }
     }
 
@@ -178,7 +250,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     // Function to send data
-    fun sendData(data: String) {
+    private fun sendData(data: String) {
         if (!isConnected) {
             showToast("The device is not connected")
             return
@@ -200,12 +272,23 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
 
     fun setupButton(button: Button) {
         button.setOnClickListener {
-            sendData(message)
+            if(!isButtonPressed){
+                coroutineScope.launch {
+                    HomeViewModel.liveData.postValue(emptyList())
+                    sendData(message)
+                    delay(400)
+                    isButtonPressed = true
+                }
             Log.d("BluetoothReceiver", "The sendData is called")
+            }else{
+                showToast("please wait...")
+            }
         }
+
     }
 
     companion object {
+        var isButtonPressed = false
         private const val MY_UUID = "00001101-0000-1000-8000-00805F9B34FB" // Standard UUID for SPP
     }
 }

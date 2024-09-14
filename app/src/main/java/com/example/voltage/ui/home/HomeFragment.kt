@@ -14,7 +14,7 @@ import com.example.voltage.bluetooth.BluetoothReceiver
 import com.example.voltage.databinding.FragmentHomeBinding
 import kotlinx.coroutines.launch
 
-class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
+class HomeFragment : Fragment(), BluetoothReceiver.DataCallback, BluetoothReceiver.NewDataCallback {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -50,12 +50,13 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
 
         // Set up the Chart ComposeView
         binding.composeViewChart.setContent {
-            VoltageChart()
+            VoltageChart(homeViewModel)
         }
 
         // Setup BluetoothReceiver and its button
         bluetoothReceiver = bluetoothHandler.bluetoothReceiver
         bluetoothReceiver.setDataCallback(this)
+        bluetoothReceiver.setNewDataCallback(this)
         bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
             override fun onConnected() {
                 // Handle connected state
@@ -105,5 +106,14 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback {
     override fun onPause() {
         super.onPause()
 //        bluetoothHandler.onDestroy()
+    }
+
+    // Implement the callback method
+    override fun updateVoltageChart(time: String, voltage: Float) {
+        if (isAdded && view != null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                homeViewModel.updateVoltageChart(time, voltage)
+            }
+        }
     }
 }

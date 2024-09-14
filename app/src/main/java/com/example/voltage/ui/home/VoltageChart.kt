@@ -3,6 +3,8 @@ package com.example.voltage.ui.home
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -14,10 +16,13 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.ValueFormatter
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.random.Random
 
+var randomColor = android.graphics.Color.rgb(100,100,100)
+
+//@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun VoltageChartHome() {
+fun VoltageChartHome(homeViewModel: HomeViewModel) {
+    val voltageDataPoints by homeViewModel.voltageDataPoints.observeAsState(emptyList())
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
@@ -32,51 +37,67 @@ fun VoltageChartHome() {
 
                 xAxis.apply {
                     position = XAxis.XAxisPosition.BOTTOM
+                    axisLineWidth = 2.5f
                     valueFormatter = TimeAxisValueFormatter()
-                    labelRotationAngle = 45f
+                    labelRotationAngle = -45f
                 }
 
                 axisLeft.apply {
-                    axisMinimum = 0f
-                    axisMaximum = 5f
-                    axisLineWidth = 2f
+                    axisLineWidth = 2.5f
                     axisLineColor = android.graphics.Color.BLACK
                     labelCount = 6
+                    setDrawGridLines(true)
+                    isGranularityEnabled = false // Allow automatic granularity adjustment
                 }
 
                 axisRight.isEnabled = false
                 legend.isEnabled = true
 
-                setData()
+//                randomColor = android.graphics.Color.rgb(
+//                    (0..255).random(),
+//                    (0..255).random(),
+//                    (0..255).random()
+//                )
+//                randomColor = android.graphics.Color.rgb(14, 122, 13) //XBOX green
+//                randomColor = android.graphics.Color.rgb(255, 27, 45) //Opera Red
+                randomColor = android.graphics.Color.rgb(90, 79, 207) //Iris Blue
             }
         },
         update = { chart ->
-            chart.invalidate()
+            chart.data?.clearValues()
+            if (voltageDataPoints.isNotEmpty()) {
+                chart.setData(voltageDataPoints, randomColor) // Pass the LiveData to setData
+                chart.invalidate() // Refresh the chart
+            }
         }
     )
 }
 
-private fun LineChart.setData() {
-    val entries = ArrayList<Entry>()
-    val calendar = Calendar.getInstance()
-    calendar.add(Calendar.HOUR, -3) // Start from 3 hours ago
+private fun LineChart.setData(voltageDataPoints: List<VoltageDataPoint>, color: Int) {
 
-    for (i in 0 until 180) { // 180 minutes = 3 hours
-        val voltage = Random.nextDouble(3.0, 4.5).toFloat() // Random voltage between 3.0V and 4.5V
-        entries.add(Entry(calendar.timeInMillis.toFloat(), voltage))
-        calendar.add(Calendar.MINUTE, 1)
+    this.data?.clearValues()
+
+    val entries = ArrayList<Entry>()
+    val reversedDataPoints = voltageDataPoints.asReversed()
+
+    for (dataPoint in reversedDataPoints) {
+        // Assuming time is in a format that can be converted to milliseconds
+        val timeInMillis = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).parse(dataPoint.time)?.time ?: 0
+        entries.add(Entry(timeInMillis.toFloat(), dataPoint.voltage))
+//        Log.d("timeMillis", timeInMillis.toString())
     }
 
     val dataSet = LineDataSet(entries, "Voltage (V)").apply {
-        color = android.graphics.Color.BLUE
+        this.color = color
         lineWidth = 2f
-        setDrawCircles(false)
+        setDrawCircles(true)
         setDrawValues(false)
-        mode = LineDataSet.Mode.CUBIC_BEZIER
+        mode = LineDataSet.Mode.HORIZONTAL_BEZIER
     }
 
+    // Reset the chart's data
     val lineData = LineData(dataSet)
-    data = lineData
+    this.data = lineData // Set the new data
 }
 
 private class TimeAxisValueFormatter : ValueFormatter() {
@@ -88,6 +109,6 @@ private class TimeAxisValueFormatter : ValueFormatter() {
 }
 
 @Composable
-fun VoltageChart() {
-    VoltageChartHome()
+fun VoltageChart(homeViewModel: HomeViewModel) {
+    VoltageChartHome(homeViewModel)
 }
