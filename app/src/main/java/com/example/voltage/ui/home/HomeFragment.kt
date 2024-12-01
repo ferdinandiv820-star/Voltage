@@ -70,7 +70,7 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback, BluetoothReceiv
                 // Handle connection failure
             }
         })
-        bluetoothReceiver.setupButton(binding.chartButton) // Pass the button
+        bluetoothReceiver.setupButton(binding.chartButton, "Send Chart\n") //button to send chart data
 
         // Ensure Bluetooth is connected
         bluetoothHandler.connectBluetoothReceiver()
@@ -88,7 +88,7 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback, BluetoothReceiv
             viewLifecycleOwner.lifecycleScope.launch {
                 homeViewModel.updateVoltage(voltage)
                 homeViewModel.updateText(date, time, temperature)
-                binding.batteryView.setBatteryLevel(voltage) // Assuming you have a batteryView in your layout
+                binding.batteryView.setBatteryLevel(voltage)
             }
         }
     }

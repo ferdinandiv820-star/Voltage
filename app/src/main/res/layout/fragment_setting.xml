@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -11,13 +12,197 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginTop="16dp"
         android:textAlignment="center"
         android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/text_Setting">
+
+        <!-- Left Column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/textViewChart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chart points" />
+
+            <EditText
+                android:id="@+id/Chart_point_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="30"
+                android:ems="5"
+                android:inputType="number"
+                tools:ignore="LabelFor" />
+
+            <TextView
+                android:id="@+id/textViewRate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Rate of sampling (Hz)" />
+
+            <EditText
+                android:id="@+id/sample_rate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="23256"
+                android:ems="5"
+                android:inputType="number"
+                tools:ignore="LabelFor" />
+
+            <TextView
+                android:id="@+id/textViewSensitivity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Sensitivity" />
+
+            <EditText
+                android:id="@+id/base_sensitivity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="0.005"
+                android:ems="5"
+                android:inputType="numberDecimal"
+                tools:ignore="LabelFor" />
+        </LinearLayout>
+
+        <!-- Right Column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/textViewSD"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SD log intervals (S)" />
+
+            <EditText
+                android:id="@+id/SD_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="30"
+                android:ems="5"
+                android:inputType="number"
+                tools:ignore="LabelFor" />
+
+            <TextView
+                android:id="@+id/textViewBase"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Base frequency (Hz)" />
+
+            <EditText
+                android:id="@+id/base_frequency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="100"
+                android:ems="5"
+                android:inputType="number"
+                tools:ignore="LabelFor" />
+
+            <TextView
+                android:id="@+id/textViewDateTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Date and Time" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/editTextDate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autofillHints="9999/99/99"
+                    android:ems="5"
+                    android:inputType="date"
+                    tools:ignore="LabelFor" />
+
+                <EditText
+                    android:id="@+id/editTextTime"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autofillHints="88:88:88"
+                    android:ems="5"
+                    android:inputType="time"
+                    tools:ignore="LabelFor" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textViewValueButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:text="Please Confirm Entered Values or Reset Them to Default"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
+
+    <Button
+        android:id="@+id/settingButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="Confirm"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textViewValueButton" />
+
+    <Button
+        android:id="@+id/resetButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:text="Default"
+        app:layout_constraintStart_toEndOf="@+id/settingButton"
+        app:layout_constraintTop_toBottomOf="@+id/textViewValueButton" />
+
+    <TextView
+        android:id="@+id/textViewDeviceButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:text="Restart the device"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/settingButton" />
+
+    <Button
+        android:id="@+id/restartButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="Restart"
+        android:textColor="@color/white"
+        app:backgroundTint="@color/Pink40"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textViewDeviceButton" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

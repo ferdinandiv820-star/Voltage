@@ -16,4 +16,6 @@
     <string name="info">دفتر طراحی باتری های استارتر</string>
     <string name="info2">فرزاد لطیفه</string>
     <string name="noor">Noor Lead Acid Battery Manufacturing Group</string>
+    <string name="location_text">لطفا با اشتراک گذاشتن اطلاعات ما را در بهبود کیفیت و خدمات یاری کنید</string>
+    <string name="location_Button_text">Send</string>
 </resources>

@@ -92,42 +92,42 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
     fun connectBluetoothReceiver() {
         addOnBluetoothReadyCallback {
             if (!::bluetoothReceiver.isInitialized) {
-                bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:46:F2")
+                bluetoothReceiver = BluetoothReceiver(activity, "E0:E2:E6:22:54:32")
             }
             bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
                 override fun onConnected() {
                     isConnected = true
-                    coroutineScope.launch {
-                        Toast.makeText(
-                            activity,
-                            "Connected to Bluetooth device",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+//                    coroutineScope.launch {
+//                        Toast.makeText(
+//                            activity,
+//                            "Connected to Bluetooth device",
+//                            Toast.LENGTH_SHORT
+//                        ).show()
+//                    }
                 }
 
                 override fun onDisconnected() {
                     isConnected = false
-                    coroutineScope.launch {
-                        Toast.makeText(
-                            activity,
-                            "Disconnected from Bluetooth device",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+//                    coroutineScope.launch {
+//                        Toast.makeText(
+//                            activity,
+//                            "Disconnected from Bluetooth device",
+//                            Toast.LENGTH_SHORT
+//                        ).show()
+//                    }
                     // Start reconnecting
                     bluetoothReceiver.startReconnection()
                 }
 
                 override fun onConnectionFailed() {
                     isConnected = false
-                    coroutineScope.launch {
-                        Toast.makeText(
-                            activity,
-                            "Failed to connect to Bluetooth device",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+//                    coroutineScope.launch {
+//                        Toast.makeText(
+//                            activity,
+//                            "Failed to connect to Bluetooth device",
+//                            Toast.LENGTH_SHORT
+//                        ).show()
+//                    }
                     // Start reconnecting
                     bluetoothReceiver.startReconnection()
                 }

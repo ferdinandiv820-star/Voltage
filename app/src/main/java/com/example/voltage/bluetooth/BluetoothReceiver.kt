@@ -27,8 +27,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     private var reconnectJob: Job? = null
     private var reconnectAttempts = 0
     private val maxReconnectAttempts = 5
-    private val reconnectDelay = 2000L // 2 seconds
-    private val message = "Send Chart\n"
+    private val reconnectDelay = 500L // 0.5 seconds
     private val parsedDataList = mutableListOf<String>()
     private val maxDataSize = 5
 
@@ -64,19 +63,19 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     private fun notifyConnected() {
         isConnected = true
         connectionCallback?.onConnected()
-        showToast("Connected to the device")
+        showToast("Device is connected")
     }
 
     private fun notifyDisconnected() {
         isConnected = false
         connectionCallback?.onDisconnected()
-        showToast("Disconnected from device")
+//        showToast("Please wait")
     }
 
     private fun notifyConnectionFailed() {
         isConnected = false
         connectionCallback?.onConnectionFailed()
-        showToast("Connection failed")
+        showToast("Please wait")
     }
 
     private fun showToast(message: String) {
@@ -125,7 +124,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
     }
 
     private fun listenForData() {
-        val buffer = ByteArray(256)
+        val buffer = ByteArray(524288)
         var bytes: Int
 
         while (isConnected) {
@@ -159,21 +158,8 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         }
     }
 
-//    private fun parseData(data: String) {
-//        val regex = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: ([\d.]+) C Voltage: ([\d.]+) V""".toRegex()
-//        val matchResult = regex.find(data)
-//
-//        matchResult?.let {
-//            val (date, time, temperature, voltage) = it.destructured
-//            coroutineScope.launch {
-//                dataCallback?.onDataReceived(date, time, temperature.toFloat(), voltage.toFloat())
-//            }
-//            Log.d("ParsedData", "Date: $date, Time: $time, Temp: $temperature C, Voltage: $voltage V")
-//        }
-//    }
-
     private fun parseData(data: String) {
-        val regexRoutine = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: ([\d.]+) C Voltage: ([\d.]+) V""".toRegex()
+        val regexRoutine = """(\d{4}/\d{2}/\d{2}) (\d{2}:\d{2}:\d{2}) Temperature: (-?[\d.]+) C Voltage: ([\d.]+) V""".toRegex()
         val regexNewFormat = """(\d{2}:\d{2}:\d{2}) ([\d.]+) V""".toRegex()
 
         // Initialize variables to hold parsed data
@@ -249,7 +235,6 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         reconnectJob?.cancel() // Cancel any ongoing reconnection attempts
     }
 
-    // Function to send data
     private fun sendData(data: String) {
         if (!isConnected) {
             showToast("The device is not connected")
@@ -270,7 +255,7 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
         }
     }
 
-    fun setupButton(button: Button) {
+    fun setupButton(button: Button, message: String) {
         button.setOnClickListener {
             if(!isButtonPressed){
                 coroutineScope.launch {
@@ -281,10 +266,9 @@ class BluetoothReceiver(private val context: Context, private val deviceAddress:
                 }
             Log.d("BluetoothReceiver", "The sendData is called")
             }else{
-                showToast("please wait...")
+                showToast("The data is already have been sent, please wait...")
             }
         }
-
     }
 
     companion object {
