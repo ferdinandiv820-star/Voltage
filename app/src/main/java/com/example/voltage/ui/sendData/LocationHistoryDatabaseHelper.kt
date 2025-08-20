@@ -1,4 +1,4 @@
-package com.example.voltage.ui.slideshow
+package com.example.voltage.ui.sendData
 
 import android.content.ContentValues
 import android.content.Context
@@ -70,5 +70,25 @@ class LocationHistoryDatabaseHelper(context: Context) : SQLiteOpenHelper(context
         cursor.close()
         db.close()
         return locations
+    }
+
+    fun getLatestLocation(): Pair<Double, Double>? {
+        val db = this.readableDatabase
+        val selectQuery = "SELECT $KEY_LATITUDE, $KEY_LONGITUDE FROM $TABLE_LOCATION_HISTORY ORDER BY $KEY_ID DESC LIMIT 1"
+        val cursor = db.rawQuery(selectQuery, null)
+
+        var latestLocation: Pair<Double, Double>? = null
+
+        if (cursor.moveToFirst()) {
+            val latitudeIndex = cursor.getColumnIndexOrThrow(KEY_LATITUDE)
+            val longitudeIndex = cursor.getColumnIndexOrThrow(KEY_LONGITUDE)
+            val latitude = cursor.getDouble(latitudeIndex)
+            val longitude = cursor.getDouble(longitudeIndex)
+            latestLocation = Pair(latitude, longitude)
+        }
+
+        cursor.close()
+        db.close()
+        return latestLocation
     }
 }

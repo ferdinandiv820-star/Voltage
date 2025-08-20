@@ -105,7 +105,7 @@ class HomeFragment : Fragment(), BluetoothReceiver.DataCallback, BluetoothReceiv
 
     override fun onPause() {
         super.onPause()
-//        bluetoothHandler.onDestroy()
+        bluetoothHandler.onDestroy()
     }
 
     // Implement the callback method

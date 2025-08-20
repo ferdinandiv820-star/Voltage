@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeGauge(homeViewModel: HomeViewModel) {
-    val voltage by homeViewModel.voltage.observeAsState(initial = 7.00f)
+    val voltage by homeViewModel.voltage1.observeAsState(initial = 7.00f)
     // Get the current context and density
     val context = LocalContext.current
     val density = LocalDensity.current.density // Get density for conversion

@@ -37,7 +37,7 @@
                 android:id="@+id/textViewChart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chart points" />
+                android:text="@string/chart_points_label" />
 
             <EditText
                 android:id="@+id/Chart_point_input"
@@ -53,7 +53,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Rate of sampling (Hz)" />
+                android:text="@string/rate_of_sampling_label" />
 
             <EditText
                 android:id="@+id/sample_rate"
@@ -69,7 +69,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Sensitivity" />
+                android:text="@string/sensitivity_label" />
 
             <EditText
                 android:id="@+id/base_sensitivity"
@@ -93,7 +93,7 @@
                 android:id="@+id/textViewSD"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SD log intervals (S)" />
+                android:text="@string/sd_log_intervals_label" />
 
             <EditText
                 android:id="@+id/SD_interval"
@@ -109,7 +109,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Base frequency (Hz)" />
+                android:text="@string/base_frequency_hz_label" />
 
             <EditText
                 android:id="@+id/base_frequency"
@@ -125,7 +125,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Date and Time" />
+                android:text="@string/date_and_time_label" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -161,7 +161,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
-        android:text="Please Confirm Entered Values or Reset Them to Default"
+        android:text="@string/send_Text"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
 
@@ -170,7 +170,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:text="Confirm"
+        android:text="@string/send_text_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/textViewValueButton" />
 
@@ -179,7 +179,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
-        android:text="Default"
+        android:text="@string/default_text_button"
         app:layout_constraintStart_toEndOf="@+id/settingButton"
         app:layout_constraintTop_toBottomOf="@+id/textViewValueButton" />
 
@@ -189,7 +189,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
-        android:text="Restart the device"
+        android:text="@string/restart_the_device_text"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/settingButton" />
 
@@ -199,7 +199,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
-        android:text="Restart"
+        android:text="@string/restart_button_text"
         android:textColor="@color/white"
         app:backgroundTint="@color/Pink40"
         app:layout_constraintStart_toStartOf="parent"

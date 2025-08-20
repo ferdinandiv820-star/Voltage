@@ -97,38 +97,16 @@ class BluetoothHandler(private val activity: MainActivity, private val resultLau
             bluetoothReceiver.setConnectionCallback(object : BluetoothReceiver.ConnectionCallback {
                 override fun onConnected() {
                     isConnected = true
-//                    coroutineScope.launch {
-//                        Toast.makeText(
-//                            activity,
-//                            "Connected to Bluetooth device",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                    }
+
                 }
 
                 override fun onDisconnected() {
                     isConnected = false
-//                    coroutineScope.launch {
-//                        Toast.makeText(
-//                            activity,
-//                            "Disconnected from Bluetooth device",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                    }
-                    // Start reconnecting
                     bluetoothReceiver.startReconnection()
                 }
 
                 override fun onConnectionFailed() {
                     isConnected = false
-//                    coroutineScope.launch {
-//                        Toast.makeText(
-//                            activity,
-//                            "Failed to connect to Bluetooth device",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                    }
-                    // Start reconnecting
                     bluetoothReceiver.startReconnection()
                 }
             })

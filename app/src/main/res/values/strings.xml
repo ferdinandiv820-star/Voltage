@@ -18,4 +18,15 @@
     <string name="noor">Noor Lead Acid Battery Manufacturing Group</string>
     <string name="location_text">لطفا با اشتراک گذاشتن اطلاعات ما را در بهبود کیفیت و خدمات یاری کنید</string>
     <string name="location_Button_text">Send</string>
+    <string name="send_Text">Send Entered Values or Reset Them to Default</string>
+    <string name="send_text_button">Send</string>
+    <string name="default_text_button">Default</string>
+    <string name="restart_the_device_text">Restart the device</string>
+    <string name="restart_button_text">Restart</string>
+    <string name="date_and_time_label">Date and Time</string>
+    <string name="base_frequency_hz_label">Base frequency (Hz)</string>
+    <string name="sd_log_intervals_label">SD log intervals (S)</string>
+    <string name="sensitivity_label">Sensitivity</string>
+    <string name="rate_of_sampling_label">Rate of sampling (Hz)</string>
+    <string name="chart_points_label">Chart points</string>
 </resources>

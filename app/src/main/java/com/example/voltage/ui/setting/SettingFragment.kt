@@ -17,6 +17,7 @@ import com.example.voltage.MainActivity
 import com.example.voltage.R
 import com.example.voltage.bluetooth.BluetoothReceiver
 import com.example.voltage.bluetooth.BluetoothHandler
+import com.example.voltage.bluetooth.BluetoothReceiver.Companion.isButtonPressed
 import com.example.voltage.databinding.FragmentSettingBinding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -49,6 +50,7 @@ class SettingFragment : Fragment() {
         settingViewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
+        isButtonPressed = false
         return root
     }
 
@@ -110,12 +112,11 @@ class SettingFragment : Fragment() {
                 if (baseSensitivity != null) {
                     baseSensitivity *= 1000000
                 }
-                textValueButton.text = "Click the send button to send"
-                settingButton.text = "Send!"
-                bluetoothReceiver.setupButton(
-                    settingButton,
+//                settingButton.text = "Send!"
+                bluetoothReceiver.sendData(
                     "get new data $chartPoints $sdIntervals $sampleRate $baseFrequency $baseSensitivity $formattedDateTime 100\n"
                 )
+                textValueButton.text = "New data is sent over"
             }
         }
         resetButton.setOnClickListener{
@@ -126,13 +127,12 @@ class SettingFragment : Fragment() {
             baseSensitivityInput.setText("0.005")
         }
         restartButton.setOnClickListener{
-            restartButton.text = "YES!"
-            textDeviceButton.text = "Are you sure?"
+//            restartButton.text = "YES!"
+            textDeviceButton.text = "Device is restarting..."
             val dateText = dateInput.text?.toString()
             val timeText = timeInput.text?.toString()
             val formattedDateTime = formatDateTime(dateText, timeText)
-            bluetoothReceiver.setupButton(
-                restartButton,
+            bluetoothReceiver.sendData(
                 "get new data 30 30 23256 100 50000 $formattedDateTime 1367\n"
             )
             coroutineScope.launch {
